@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ficha de Anamnese — Extensão de Cílios</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF7F5',
+            champagne: '#F3ECE7',
+            roseSoft: '#EBDAD6',
+            roseDust: '#C99B92',
+            goldAccent: '#B5895A',
+            goldHover: '#9E7447',
+            espresso: '#3B2F2F',
+            espressoLight: '#6B5B5B',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF7F5;
+      color: #3B2F2F;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF7F5;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D8C5BE;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B5895A;
+    }
+
+    /* Smooth transitions for conditional details */
+    .detail-expand {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow: hidden;
+    }
+
+    /* Signature Canvas styling */
+    #signature-pad {
+      touch-action: none;
+      cursor: crosshair;
+      background-image: radial-gradient(#D8C5BE 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #print-area {
+        position: static !important;
+        box-shadow: none !important;
+        border: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-roseSoft selection:text-espresso">
+
+  <!-- Toast / Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Navigation Header -->
+  <header id="main-header" class="no-print sticky top-0 z-30 bg-cream/90 backdrop-blur-md border-b border-roseSoft/70">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchView('client')">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-goldAccent to-roseDust flex items-center justify-center text-white shadow-sm">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <span class="font-serif font-semibold text-lg tracking-tight text-espresso block leading-none">Lash Studio</span>
+          <span class="text-[11px] uppercase tracking-widest text-goldAccent font-medium">Anamnese Digital</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-view-client" onclick="switchView('client')" class="hidden px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-champagne text-espresso hover:bg-roseSoft/60 transition flex items-center gap-1.5">
+          <i data-lucide="file-text" class="w-4 h-4 text-goldAccent"></i>
+          <span>Formulário da Cliente</span>
+        </button>
+
+        <button id="btn-view-pro" onclick="openPinModal()" class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium border border-goldAccent/40 text-espresso hover:bg-goldAccent hover:text-white transition flex items-center gap-1.5 shadow-sm">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+          <span>Área da Profissional</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: ÁREA DA CLIENTE (FORMULÁRIO DE ANAMNESE)                      -->
+  <!-- ===================================================================== -->
+  <main id="view-client" class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <!-- Welcome Banner -->
+    <div class="text-center mb-10">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-champagne border border-roseSoft text-goldAccent text-xs font-semibold uppercase tracking-widest mb-4">
+        <i data-lucide="heart" class="w-3.5 h-3.5 fill-current"></i>
+        <span>Atendimento Personalizado & Seguro</span>
+      </div>
+      <h1 class="font-serif text-3xl sm:text-4xl md:text-5xl font-semibold text-espresso tracking-tight mb-3">
+        Ficha de Anamnese — Extensão de Cílios
+      </h1>
+      <p class="text-espressoLight text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+        Preencha com atenção antes do seu atendimento. Suas respostas garantem a escolha ideal dos materiais, sua saúde ocular e a máxima durabilidade dos seus cílios.
+      </p>
+    </div>
+
+    <!-- Form Container -->
+    <form id="anamnesis-form" class="space-y-8" novalidate>
+
+      <!-- SEÇÃO 01: INFORMAÇÕES PESSOAIS -->
+      <section class="bg-white rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgb(59,47,47,0.04)] border border-roseSoft/60">
+        <div class="flex items-center gap-3 mb-6 pb-4 border-b border-champagne">
+          <span class="w-9 h-9 rounded-2xl bg-champagne text-goldAccent font-serif font-bold text-base flex items-center justify-center">01</span>
+          <div>
+            <h2 class="font-serif text-xl sm:text-2xl font-semibold text-espresso">Informações pessoais</h2>
+            <p class="text-xs text-espressoLight">Dados básicos para identificação e contato</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-5">
+          <!-- Nome Completo -->
+          <div class="sm:col-span-12">
+            <label for="client-name" class="block text-sm font-medium text-espresso mb-1.5">
+              Nome completo <span class="text-roseDust">*</span>
+            </label>
+            <input type="text" id="client-name" required placeholder="Ex: Mariana Oliveira Santos"
+              class="w-full px-4 py-3 rounded-xl bg-cream/70 border border-roseSoft focus:border-goldAccent focus:bg-white focus:ring-2 focus:ring-goldAccent/20 outline-none transition text-espresso placeholder:text-espressoLight/50">
+          </div>
+
+          <!-- Idade -->
+          <div class="sm:col-span-4">
+            <label for="client-age" class="block text-sm font-medium text-espresso mb-1.5">
+              Idade <span class="text-roseDust">*</span>
+            </label>
+            <input type="number" id="client-age" min="12" max="110" required placeholder="Ex: 28"
+              class="w-full px-4 py-3 rounded-xl bg-cream/70 border border-roseSoft focus:border-goldAccent focus:bg-white focus:ring-2 focus:ring-goldAccent/20 outline-none transition text-espresso placeholder:text-espressoLight/50">
+          </div>
+
+          <!-- Telefone / WhatsApp -->
+          <div class="sm:col-span-8">
+            <label for="client-phone" class="block text-sm font-medium text-espresso mb-1.5">
+              Telefone / WhatsApp <span class="text-roseDust">*</span>
+            </label>
+            <div class="relative">
+              <input type="tel" id="client-phone" required placeholder="(00) 00000-0000" maxlength="15"
+                class="w-full px-4 py-3 rounded-xl bg-cream/70 border border-roseSoft focus:border-goldAccent focus:bg-white focus:ring-2 focus:ring-goldAccent/20 outline-none transition text-espresso placeholder:text-espressoLight/50">
+              <i data-lucide="phone" class="w-4 h-4 text-espressoLight/60 absolute right-4 top-1/2 -translate-y-1/2"></i>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEÇÃO 02: SAÚDE E CUIDADOS -->
+      <section class="bg-white rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgb(59,47,47,0.04)] border border-roseSoft/60">
+        <div class="flex items-center gap-3 mb-6 pb-4 border-b border-champagne">
+          <span class="w-9 h-9 rounded-2xl bg-champagne text-goldAccent font-serif font-bold text-base flex items-center justify-center">02</span>
+          <div>
+            <h2 class="font-serif text-xl sm:text-2xl font-semibold text-espresso">Saúde e cuidados</h2>
+            <p class="text-xs text-espressoLight">Selecione "Não" ou "Sim" em cada item para avaliarmos possíveis sensibilidades</p>
+          </div>
+        </div>
+
+        <div id="health-questions-container" class="space-y-4">
+          <!-- Renderizado dinamicamente via JS -->
+        </div>
+      </section>
+
+      <!-- SEÇÃO 03: HISTÓRICO -->
+      <section class="bg-white rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgb(59,47,47,0.04)] border border-roseSoft/60">
+        <div class="flex items-center gap-3 mb-6 pb-4 border-b border-champagne">
+          <span class="w-9 h-9 rounded-2xl bg-champagne text-goldAccent font-serif font-bold text-base flex items-center justify-center">03</span>
+          <div>
+            <h2 class="font-serif text-xl sm:text-2xl font-semibold text-espresso">Histórico</h2>
+            <p class="text-xs text-espressoLight">Conte-nos sobre suas experiências anteriores com extensão de cílios</p>
+          </div>
+        </div>
+
+        <div id="history-questions-container" class="space-y-5">
+          <!-- Renderizado dinamicamente via JS -->
+        </div>
+
+        <!-- Campo aberto final da Seção 03 -->
+        <div class="mt-5 pt-5 border-t border-champagne">
+          <label for="history-notes" class="block text-sm font-medium text-espresso mb-2">
+            Tem alguma informação importante que gostaria de me contar?
+          </label>
+          <textarea id="history-notes" rows="3" placeholder="Ex: Sensibilidade à luz, dificuldade em ficar muito tempo deitada, estilo preferido (natural, volume, gatinho)..."
+            class="w-full px-4 py-3 rounded-xl bg-cream/70 border border-roseSoft focus:border-goldAccent focus:bg-white focus:ring-2 focus:ring-goldAccent/20 outline-none transition text-sm text-espresso placeholder:text-espressoLight/50"></textarea>
+        </div>
+      </section>
+
+      <!-- SEÇÃO 04: AUTORIZAÇÃO E ASSINATURA -->
+      <section class="bg-white rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgb(59,47,47,0.04)] border border-roseSoft/60">
+        <div class="flex items-center gap-3 mb-6 pb-4 border-b border-champagne">
+          <span class="w-9 h-9 rounded-2xl bg-champagne text-goldAccent font-serif font-bold text-base flex items-center justify-center">04</span>
+          <div>
+            <h2 class="font-serif text-xl sm:text-2xl font-semibold text-espresso">Autorização</h2>
+            <p class="text-xs text-espressoLight">Leia atentamente os termos e assine abaixo</p>
+          </div>
+        </div>
+
+        <div class="space-y-4 mb-6">
+          <label class="flex items-start gap-3.5 p-4 rounded-2xl bg-cream/70 border border-roseSoft/80 cursor-pointer hover:border-goldAccent/60 transition">
+            <input type="checkbox" id="auth-truth" required class="mt-1 w-5 h-5 rounded accent-goldAccent cursor-pointer">
+            <span class="text-sm text-espresso leading-relaxed">
+              <strong>Confirmo que as informações fornecidas são verdadeiras.</strong> Estou ciente de que a omissão de dados de saúde pode comprometer o resultado ou causar reações adversas.
+            </span>
+          </label>
+
+          <label class="flex items-start gap-3.5 p-4 rounded-2xl bg-cream/70 border border-roseSoft/80 cursor-pointer hover:border-goldAccent/60 transition">
+            <input type="checkbox" id="auth-consent" required class="mt-1 w-5 h-5 rounded accent-goldAccent cursor-pointer">
+            <span class="text-sm text-espresso leading-relaxed">
+              <strong>Autorizo a realização do procedimento, ciente dos cuidados e possíveis reações.</strong> Comprometo-me a seguir todas as recomendações pós-procedimento orientadas pela profissional.
+            </span>
+          </label>
+        </div>
+
+        <!-- Assinatura Digital -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-sm font-medium text-espresso flex items-center gap-1.5">
+              <i data-lucide="pen-tool" class="w-4 h-4 text-goldAccent"></i>
+              <span>Assinatura Digital da Cliente <span class="text-roseDust">*</span></span>
+            </label>
+            <button type="button" id="clear-signature" class="text-xs font-medium text-goldAccent hover:text-espresso underline underline-offset-4 transition">
+              Limpar assinatura
+            </button>
+          </div>
+
+          <div class="relative rounded-2xl border-2 border-dashed border-roseSoft bg-cream/40 overflow-hidden h-44">
+            <canvas id="signature-pad" class="w-full h-full block"></canvas>
+            <div id="signature-placeholder" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-espressoLight/50 text-xs">
+              <span>Assine aqui com o dedo ou mouse</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-espressoLight pt-1">
+            <span>Data do preenchimento: <strong id="current-date-display" class="text-espresso"></strong></span>
+            <span>Assinatura eletrônica válida</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Submit Button -->
+      <div class="pt-2">
+        <button type="submit" id="btn-submit-form" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-espresso to-[#524040] hover:from-goldAccent hover:to-goldHover text-white font-semibold text-base shadow-lg shadow-espresso/15 transition-all duration-300 flex items-center justify-center gap-2.5 active:scale-[0.99]">
+          <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+          <span>Enviar Ficha de Anamnese</span>
+        </button>
+      </div>
+    </form>
+
+    <!-- TELA DE CONFIRMAÇÃO PÓS-ENVIO -->
+    <div id="client-success-screen" class="hidden bg-white rounded-3xl p-8 sm:p-12 text-center shadow-[0_12px_40px_rgb(59,47,47,0.06)] border border-roseSoft">
+      <div class="w-20 h-20 rounded-full bg-champagne text-goldAccent mx-auto flex items-center justify-center mb-6 shadow-inner">
+        <i data-lucide="check" class="w-10 h-10 stroke-[2.5]"></i>
+      </div>
+      <span class="text-xs font-semibold uppercase tracking-widest text-goldAccent">Ficha Registrada com Sucesso</span>
+      <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-espresso mt-2 mb-3">
+        Obrigada, <span id="success-client-name">Cliente</span>!
+      </h2>
+      <p class="text-espressoLight text-sm sm:text-base max-w-md mx-auto leading-relaxed mb-8">
+        Suas respostas foram enviadas com segurança para a profissional. Agora é só relaxar e aproveitar seu momento de autocuidado!
+      </p>
+
+      <div class="bg-cream rounded-2xl p-4 max-w-md mx-auto mb-8 border border-roseSoft/70 text-left text-xs space-y-1.5 text-espressoLight">
+        <div class="flex justify-between">
+          <span>Protocolo:</span>
+          <strong id="success-protocol" class="text-espresso font-mono">#0000</strong>
+        </div>
+        <div class="flex justify-between">
+          <span>Data e Hora:</span>
+          <strong id="success-datetime" class="text-espresso"></strong>
+        </div>
+        <div class="flex justify-between">
+          <span>Status:</span>
+          <span class="text-emerald-700 font-semibold">Disponível no Painel da Profissional</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button type="button" onclick="copyReceipt()" class="w-full sm:w-auto px-6 py-3 rounded-xl border border-goldAccent text-goldAccent hover:bg-champagne font-medium text-sm transition flex items-center justify-center gap-2">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+          <span>Copiar Comprovante</span>
+        </button>
+        <button type="button" onclick="resetClientForm()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-espresso text-white hover:bg-goldAccent font-medium text-sm transition flex items-center justify-center gap-2">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Preencher Nova Ficha</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: ÁREA DA PROFISSIONAL (PAINEL DE RESPOSTAS)                    -->
+  <!-- ===================================================================== -->
+  <main id="view-pro" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+    <!-- Top Bar do Painel -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-goldAccent/15 text-goldAccent text-[11px] font-bold uppercase tracking-wider">Painel Exclusivo</span>
+          <span id="cloud-status-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-medium flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Sincronizado
+          </span>
+        </div>
+        <h1 class="font-serif text-2xl sm:text-3xl font-semibold text-espresso mt-1">Fichas de Anamnese Recebidas</h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="copyClientLink()" class="px-3.5 py-2 rounded-xl bg-goldAccent hover:bg-goldHover text-white text-xs sm:text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
+          <i data-lucide="share-2" class="w-4 h-4"></i>
+          <span>Copiar Link para Cliente</span>
+        </button>
+
+        <button onclick="exportBackupJSON()" class="px-3 py-2 rounded-xl bg-white border border-roseSoft hover:border-goldAccent text-espresso text-xs sm:text-sm font-medium transition flex items-center gap-1.5" title="Exportar Backup">
+          <i data-lucide="download" class="w-4 h-4 text-goldAccent"></i>
+          <span class="hidden sm:inline">Backup</span>
+        </button>
+
+        <label class="px-3 py-2 rounded-xl bg-white border border-roseSoft hover:border-goldAccent text-espresso text-xs sm:text-sm font-medium transition flex items-center gap-1.5 cursor-pointer" title="Importar Backup">
+          <i data-lucide="upload" class="w-4 h-4 text-goldAccent"></i>
+          <span class="hidden sm:inline">Restaurar</span>
+          <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importBackupJSON(event)">
+        </label>
+
+        <button onclick="openSettingsModal()" class="p-2 rounded-xl bg-white border border-roseSoft hover:border-goldAccent text-espresso transition" title="Configurações de Senha">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Cards de Métricas / Resumo -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+      <div class="bg-white rounded-2xl p-5 border border-roseSoft/70 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-espressoLight uppercase tracking-wider">Total de Fichas</p>
+          <p id="stat-total" class="font-serif text-3xl font-bold text-espresso mt-1">0</p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-champagne text-goldAccent flex items-center justify-center">
+          <i data-lucide="users" class="w-6 h-6"></i>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-roseSoft/70 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-espressoLight uppercase tracking-wider">Preenchidas Hoje</p>
+          <p id="stat-today" class="font-serif text-3xl font-bold text-espresso mt-1">0</p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-champagne text-goldAccent flex items-center justify-center">
+          <i data-lucide="calendar-check" class="w-6 h-6"></i>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-roseSoft/70 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-espressoLight uppercase tracking-wider">Alertas de Saúde</p>
+          <p id="stat-alerts" class="font-serif text-3xl font-bold text-amber-700 mt-1">0</p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+          <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Busca e Filtros -->
+    <div class="bg-white rounded-2xl p-4 border border-roseSoft/70 shadow-sm mb-6 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+      <div class="relative flex-1">
+        <i data-lucide="search" class="w-4 h-4 text-espressoLight absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+        <input type="text" id="pro-search" oninput="renderRecordsList()" placeholder="Buscar cliente por nome ou telefone..."
+          class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-cream/70 border border-roseSoft focus:border-goldAccent focus:bg-white outline-none text-sm text-espresso">
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="filter-all" onclick="setFilter('all')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs font-semibold bg-espresso text-white transition">
+          Todas
+        </button>
+        <button id="filter-alerts" onclick="setFilter('alerts')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs font-semibold bg-champagne text-espresso hover:bg-roseSoft transition flex items-center justify-center gap-1.5">
+          <i data-lucide="alert-circle" class="w-3.5 h-3.5 text-amber-600"></i>
+          <span>Com Alerta de Saúde</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Lista de Fichas -->
+    <div id="records-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Cards renderizados dinamicamente -->
+    </div>
+
+    <!-- Estado Vazio -->
+    <div id="records-empty" class="hidden text-center py-16 bg-white rounded-3xl border border-roseSoft/60">
+      <div class="w-14 h-14 rounded-full bg-champagne text-goldAccent mx-auto flex items-center justify-center mb-3">
+        <i data-lucide="folder-open" class="w-6 h-6"></i>
+      </div>
+      <h3 class="font-serif text-xl font-semibold text-espresso">Nenhuma ficha encontrada</h3>
+      <p class="text-sm text-espressoLight mt-1">Tente ajustar os filtros ou envie o link para sua cliente preencher.</p>
+    </div>
+  </main>
+
+  <!-- Footer Discreto -->
+  <footer class="no-print mt-auto py-6 border-t border-roseSoft/50 text-center text-xs text-espressoLight">
+    <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <p>© 2026 Lash Studio — Sistema de Anamnese Digital</p>
+      <button onclick="openPinModal()" class="text-espressoLight/70 hover:text-goldAccent transition underline underline-offset-4">
+        Acesso restrito à profissional
+      </button>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: SENHA / PIN DA PROFISSIONAL                                  -->
+  <!-- ===================================================================== -->
+  <div id="pin-modal" class="hidden fixed inset-0 z-50 bg-espresso/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-8 shadow-2xl border border-roseSoft animate-fade-in">
+      <div class="w-12 h-12 rounded-2xl bg-champagne text-goldAccent mx-auto flex items-center justify-center mb-4">
+        <i data-lucide="lock" class="w-6 h-6"></i>
+      </div>
+      <h3 class="font-serif text-2xl font-semibold text-center text-espresso">Área da Profissional</h3>
+      <p class="text-xs text-center text-espressoLight mt-1 mb-5">Digite o PIN de acesso para visualizar as fichas</p>
+
+      <form onsubmit="verifyPin(event)" class="space-y-4">
+        <input type="password" id="pin-input" maxlength="8" inputmode="numeric" placeholder="••••" autofocus
+          class="w-full text-center tracking-[0.5em] text-2xl font-bold py-3 rounded-xl bg-cream border border-roseSoft focus:border-goldAccent outline-none text-espresso">
+        <p class="text-[11px] text-center text-espressoLight bg-champagne/70 py-1.5 px-3 rounded-lg">
+          Dica: A senha padrão inicial é <strong class="text-espresso">1234</strong>
+        </p>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl border border-roseSoft text-espressoLight hover:bg-cream text-sm font-medium transition">
+            Cancelar
+          </button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-espresso hover:bg-goldAccent text-white text-sm font-semibold transition">
+            Entrar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: CONFIGURAÇÕES (ALTERAR SENHA)                                -->
+  <!-- ===================================================================== -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-espresso/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-8 shadow-2xl border border-roseSoft">
+      <h3 class="font-serif text-xl font-semibold text-espresso mb-1">Alterar Senha de Acesso</h3>
+      <p class="text-xs text-espressoLight mb-5">Defina um novo PIN numérico para proteger o painel.</p>
+
+      <form onsubmit="saveNewPin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-espresso mb-1">Novo PIN (4 a 8 dígitos)</label>
+          <input type="password" id="new-pin-input" minlength="4" maxlength="8" inputmode="numeric" required placeholder="Ex: 2026"
+            class="w-full px-4 py-2.5 rounded-xl bg-cream border border-roseSoft focus:border-goldAccent outline-none text-espresso">
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeSettingsModal()" class="flex-1 py-2.5 rounded-xl border border-roseSoft text-espressoLight hover:bg-cream text-sm font-medium transition">
+            Cancelar
+          </button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-goldAccent hover:bg-goldHover text-white text-sm font-semibold transition">
+            Salvar Senha
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: DETALHES DA FICHA (VISUALIZAÇÃO & IMPRESSÃO)                 -->
+  <!-- ===================================================================== -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-espresso/50 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div id="print-area" class="bg-white rounded-3xl max-w-3xl w-full my-auto shadow-2xl border border-roseSoft overflow-hidden max-h-[92vh] flex flex-col">
+      <!-- Header do Modal -->
+      <div class="px-6 py-4 bg-champagne/60 border-b border-roseSoft flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-goldAccent">Ficha Individual de Anamnese</span>
+          <h3 id="detail-client-name" class="font-serif text-xl sm:text-2xl font-semibold text-espresso">Nome da Cliente</h3>
+        </div>
+        <div class="no-print flex items-center gap-2">
+          <button onclick="window.print()" class="p-2.5 rounded-xl bg-white border border-roseSoft hover:border-goldAccent text-espresso transition" title="Imprimir / Salvar PDF">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+          </button>
+          <button onclick="closeDetailModal()" class="p-2.5 rounded-xl bg-white border border-roseSoft hover:bg-roseSoft/50 text-espresso transition" title="Fechar">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Corpo Scrollável -->
+      <div id="detail-modal-body" class="p-6 overflow-y-auto space-y-6 text-sm">
+        <!-- Preenchido dinamicamente via JS -->
+      </div>
+
+      <!-- Footer do Modal -->
+      <div class="no-print px-6 py-4 bg-cream border-t border-roseSoft flex flex-wrap items-center justify-between gap-3">
+        <button id="btn-delete-record" onclick="confirmDeleteCurrentRecord()" class="px-4 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 border border-red-200 transition flex items-center gap-1.5">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+          <span>Excluir Ficha</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button onclick="saveProNotes()" class="px-5 py-2.5 rounded-xl bg-espresso hover:bg-goldAccent text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Salvar Anotações Técnicas</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Confirmação de Exclusão (Substitui window.confirm) -->
+  <div id="delete-confirm-modal" class="hidden fixed inset-0 z-[60] bg-espresso/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-roseSoft text-center">
+      <div class="w-12 h-12 rounded-full bg-red-50 text-red-600 mx-auto flex items-center justify-center mb-3">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <h4 class="font-serif text-xl font-semibold text-espresso">Excluir esta ficha?</h4>
+      <p class="text-xs text-espressoLight mt-1 mb-5">Esta ação não poderá ser desfeita e removerá permanentemente os dados da cliente.</p>
+      <div class="flex gap-2">
+        <button onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl border border-roseSoft text-espresso text-sm font-medium hover:bg-cream transition">Cancelar</button>
+        <button onclick="executeDeleteRecord()" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition">Sim, Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SCRIPT PRINCIPAL + FIREBASE FIRESTORE                                 -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. DEFINIÇÃO DAS PERGUNTAS (EXATAMENTE CONFORME SOLICITADO)
+    // =========================================================================
+    const HEALTH_QUESTIONS = [
+      { id: 'alergia_geral', label: 'Possui alguma alergia?', placeholder: 'Qual alergia? (Ex: poeira, medicamentos, esmalte...)' },
+      { id: 'alergia_cosmeticos', label: 'Tem alergia a cosméticos, maquiagem ou cola para cílios?', placeholder: 'Especifique o produto ou componente...' },
+      { id: 'reacao_anterior_cilios', label: 'Já teve alguma reação alérgica durante um procedimento de extensão de cílios?', placeholder: 'Como foi a reação? (inchaço, vermelhidão, coceira...)' },
+      { id: 'doenca_ocular', label: 'Possui alguma doença ou condição ocular?', placeholder: 'Qual condição? (Ex: glaucoma, blefarite, olho seco...)' },
+      { id: 'irritacao_atual', label: 'Está com irritação, vermelhidão, coceira ou alguma infecção nos olhos?', placeholder: 'Descreva os sintomas atuais...' },
+      { id: 'cirurgia_ocular', label: 'Fez alguma cirurgia ocular recentemente?', placeholder: 'Qual cirurgia e há quanto tempo?' },
+      { id: 'lentes_contato', label: 'Usa lentes de contato?', placeholder: 'Grau ou tipo (gelatinosa, rígida) — lembre-se de remover antes!' },
+      { id: 'medicamento_olhos', label: 'Está utilizando algum medicamento que possa afetar a região dos olhos?', placeholder: 'Qual medicamento ou colírio?' }
+    ];
+
+    const HISTORY_QUESTIONS = [
+      { id: 'fez_anteriormente', label: 'Já realizou extensão de cílios anteriormente?', placeholder: 'Qual técnica costumava usar? (Fio a fio, Volume Brasileiro, Russo...)', showDetailAlwaysOnYes: true },
+      { id: 'teve_desconforto', label: 'Já teve alguma reação ou desconforto durante o procedimento?', placeholder: 'Descreva o que sentiu (ardência, peso, lacrimejamento...)', showDetailAlwaysOnYes: true }
+    ];
+
+    // =========================================================================
+    // 2. ESTADO DA APLICAÇÃO E FIREBASE
+    // =========================================================================
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'lash-anamnesis-studio';
+
+    let records = [];
+    let currentFilter = 'all';
+    let selectedRecordId = null;
+    let proPin = '1234';
+    let isProAuthenticated = false;
+    let lastSubmittedReceipt = '';
+
+    // Dados de exemplo caso o banco esteja vazio na primeira abertura
+    const SAMPLE_RECORDS = [
+      {
+        id: 'sample-1',
+        createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
+        name: 'Camila Vasconcelos',
+        age: '29',
+        phone: '(34) 99812-4410',
+        health: {
+          alergia_geral: { answer: 'Não', detail: '' },
+          alergia_cosmeticos: { answer: 'Não', detail: '' },
+          reacao_anterior_cilios: { answer: 'Não', detail: '' },
+          doenca_ocular: { answer: 'Não', detail: '' },
+          irritacao_atual: { answer: 'Não', detail: '' },
+          cirurgia_ocular: { answer: 'Não', detail: '' },
+          lentes_contato: { answer: 'Sim', detail: 'Uso lentes gelatinosas, já trouxe o estojo para tirar.' },
+          medicamento_olhos: { answer: 'Não', detail: '' }
+        },
+        history: {
+          fez_anteriormente: { answer: 'Sim', detail: 'Volume Brasileiro, última vez há 3 meses.' },
+          teve_desconforto: { answer: 'Não', detail: '' },
+          notes: 'Gosto de efeito gatinho bem delicado, nada muito pesado.'
+        },
+        authorization: {
+          truthConfirmed: true,
+          consentConfirmed: true,
+          signatureDataUrl: ''
+        },
+        proNotes: 'Mapping Gatinho: 8mm a 12mm | Curvatura C | Espessura 0.07 | Cola Elite HS-10.'
+      },
+      {
+        id: 'sample-2',
+        createdAt: new Date().toISOString(),
+        name: 'Juliana Mendes Rocha',
+        age: '34',
+        phone: '(34) 99104-8821',
+        health: {
+          alergia_geral: { answer: 'Sim', detail: 'Rinite alérgica e alergia a esmalte comum.' },
+          alergia_cosmeticos: { answer: 'Sim', detail: 'Sensibilidade a alguns demaquilantes bifásicos.' },
+          reacao_anterior_cilios: { answer: 'Não', detail: '' },
+          doenca_ocular: { answer: 'Não', detail: '' },
+          irritacao_atual: { answer: 'Não', detail: '' },
+          cirurgia_ocular: { answer: 'Não', detail: '' },
+          lentes_contato: { answer: 'Não', detail: '' },
+          medicamento_olhos: { answer: 'Não', detail: '' }
+        },
+        history: {
+          fez_anteriormente: { answer: 'Não', detail: '' },
+          teve_desconforto: { answer: 'Não', detail: '' },
+          notes: 'Primeira vez fazendo cílios, quero algo bem natural para o dia a dia.'
+        },
+        authorization: {
+          truthConfirmed: true,
+          consentConfirmed: true,
+          signatureDataUrl: ''
+        },
+        proNotes: 'Atenção: usar adesivo hipoalergênico / baixo vapor e fazer higienização suave.'
+      }
+    ];
+
+    // =========================================================================
+    // 3. INICIALIZAÇÃO DO FIREBASE (COM REGRAS ESTRITAS DE AUTH E PATHS)
+    // =========================================================================
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          console.warn('Configuração Firebase ausente. Operando em modo demonstração em memória.');
+          records = [...SAMPLE_RECORDS];
+          renderRecordsList();
+          return;
+        }
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        // Regra 3: Autenticar ANTES de qualquer operação no Firestore
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+          if (!user) return;
+          currentUser = user;
+          await loadSettingsFromCloud();
+          subscribeToRecords();
+        });
+      } catch (err) {
+        console.error('Erro ao inicializar Firebase:', err);
+        records = [...SAMPLE_RECORDS];
+        renderRecordsList();
+      }
+    }
+
+    async function loadSettingsFromCloud() {
+      if (!db || !currentUser) return;
+      try {
+        const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'studio_settings', 'config');
+        const snap = await getDoc(settingsRef);
+        if (snap.exists() && snap.data().pin) {
+          proPin = snap.data().pin;
+        }
+      } catch (e) {
+        console.error('Erro ao carregar configurações:', e);
+      }
+    }
+
+    function subscribeToRecords() {
+      if (!db || !currentUser) return;
+      // Regra 1 & 2: Caminho público estrito sem orderBy/where complexos
+      const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'anamnesis_records');
+
+      onSnapshot(colRef, async (snapshot) => {
+        if (snapshot.empty) {
+          // Popula os 2 exemplos iniciais se o banco estiver vazio
+          for (const sample of SAMPLE_RECORDS) {
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'anamnesis_records', sample.id);
+            await setDoc(docRef, sample);
+          }
+          return;
+        }
+
+        const loaded = [];
+        snapshot.forEach((docSnap) => {
+          loaded.push({ id: docSnap.id, ...docSnap.data() });
+        });
+
+        // Ordenar em memória (mais recentes primeiro)
+        loaded.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        records = loaded;
+        renderRecordsList();
+      }, (error) => {
+        console.error('Erro no listener Firestore:', error);
+        showToast('Erro de sincronização com a nuvem.', 'error');
+      });
+    }
+
+    // =========================================================================
+    // 4. RENDERIZAÇÃO DO FORMULÁRIO DA CLIENTE
+    // =========================================================================
+    function renderFormQuestions() {
+      const healthContainer = document.getElementById('health-questions-container');
+      healthContainer.innerHTML = HEALTH_QUESTIONS.map((q, idx) => createQuestionCardHTML(q, idx + 1, 'health')).join('');
+
+      const historyContainer = document.getElementById('history-questions-container');
+      historyContainer.innerHTML = HISTORY_QUESTIONS.map((q, idx) => createQuestionCardHTML(q, idx + 1, 'history')).join('');
+
+      lucide.createIcons();
+    }
+
+    function createQuestionCardHTML(q, number, group) {
+      return `
+        <div class="p-4 sm:p-5 rounded-2xl bg-cream/60 border border-roseSoft/70 transition hover:border-roseDust/60" data-question-wrapper="${q.id}">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p class="text-sm sm:text-[15px] font-medium text-espresso leading-snug">
+              <span class="text-goldAccent font-semibold mr-1">${number}.</span> ${q.label}
+            </p>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="selectAnswer('${group}', '${q.id}', 'Não')"
+                id="btn-${q.id}-nao"
+                class="answer-btn-${q.id} px-4 py-2 rounded-xl text-xs font-semibold border border-roseSoft bg-white text-espressoLight hover:border-goldAccent transition">
+                Não
+              </button>
+              <button type="button" onclick="selectAnswer('${group}', '${q.id}', 'Sim')"
+                id="btn-${q.id}-sim"
+                class="answer-btn-${q.id} px-4 py-2 rounded-xl text-xs font-semibold border border-roseSoft bg-white text-espressoLight hover:border-goldAccent transition">
+                Sim
+              </button>
+            </div>
+          </div>
+
+          <!-- Campo condicional de detalhes quando marca "Sim" -->
+          <div id="detail-box-${q.id}" class="hidden mt-3 pt-3 border-t border-roseSoft/60">
+            <input type="text" id="detail-input-${q.id}" placeholder="${q.placeholder}"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-roseSoft focus:border-goldAccent outline-none text-xs sm:text-sm text-espresso placeholder:text-espressoLight/50">
+          </div>
+          <input type="hidden" id="answer-val-${q.id}" value="">
+        </div>
+      `;
+    }
+
+    window.selectAnswer = function(group, questionId, value) {
+      document.getElementById(`answer-val-${questionId}`).value = value;
+
+      const btnNao = document.getElementById(`btn-${questionId}-nao`);
+      const btnSim = document.getElementById(`btn-${questionId}-sim`);
+      const detailBox = document.getElementById(`detail-box-${questionId}`);
+
+      // Reset classes
+      [btnNao, btnSim].forEach(btn => {
+        btn.className = `answer-btn-${questionId} px-4 py-2 rounded-xl text-xs font-semibold border border-roseSoft bg-white text-espressoLight hover:border-goldAccent transition`;
+      });
+
+      if (value === 'Não') {
+        btnNao.className = `answer-btn-${questionId} px-4 py-2 rounded-xl text-xs font-semibold border border-espresso bg-espresso text-white shadow-sm transition`;
+        detailBox.classList.add('hidden');
+      } else {
+        btnSim.className = `answer-btn-${questionId} px-4 py-2 rounded-xl text-xs font-semibold border border-goldAccent bg-goldAccent text-white shadow-sm transition`;
+        detailBox.classList.remove('hidden');
+        setTimeout(() => {
+          document.getElementById(`detail-input-${questionId}`)?.focus();
+        }, 80);
+      }
+    };
+
+    // =========================================================================
+    // 5. ASSINATURA DIGITAL (CANVAS RESPONSIVO TOUCH & MOUSE)
+    // =========================================================================
+    let canvas, ctx, isDrawing = false, hasSigned = false;
+
+    function initSignaturePad() {
+      canvas = document.getElementById('signature-pad');
+      ctx = canvas.getContext('2d');
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.scale(dpr, dpr);
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#3B2F2F';
+      }
+
+      resizeCanvas();
+      window.addEventListener('resize', () => {
+        if (!hasSigned) resizeCanvas();
+      });
+
+      function getCoords(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function startDraw(e) {
+        isDrawing = true;
+        hasSigned = true;
+        document.getElementById('signature-placeholder').classList.add('hidden');
+        const { x, y } = getCoords(e);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        if (e.cancelable) e.preventDefault();
+      }
+
+      function draw(e) {
+        if (!isDrawing) return;
+        const { x, y } = getCoords(e);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        if (e.cancelable) e.preventDefault();
+      }
+
+      function endDraw() {
+        isDrawing = false;
+      }
+
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', draw);
+      window.addEventListener('mouseup', endDraw);
+
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', draw, { passive: false });
+      canvas.addEventListener('touchend', endDraw);
+
+      document.getElementById('clear-signature').addEventListener('click', () => {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        ctx.clearRect(0, 0, rect.width, rect.height);
+        hasSigned = false;
+        document.getElementById('signature-placeholder').classList.remove('hidden');
+      });
+    }
+
+    // =========================================================================
+    // 6. MÁSCARA DE TELEFONE E ENVIO DO FORMULÁRIO
+    // =========================================================================
+    document.getElementById('client-phone').addEventListener('input', (e) => {
+      let v = e.target.value.replace(/\D/g, '');
+      if (v.length > 11) v = v.slice(0, 11);
+      if (v.length > 6) {
+        v = v.replace(/^(\d{2})(\d{5})(\d{0,4}).*/, '($1) $2-$3');
+      } else if (v.length > 2) {
+        v = v.replace(/^(\d{2})(\d{0,5})/, '($1) $2');
+      } else if (v.length > 0) {
+        v = v.replace(/^(\d*)/, '($1');
+      }
+      e.target.value = v;
+    });
+
+    document.getElementById('anamnesis-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById('client-name').value.trim();
+      const age = document.getElementById('client-age').value.trim();
+      const phone = document.getElementById('client-phone').value.trim();
+
+      if (!name || !age || phone.length < 14) {
+        showToast('Por favor, preencha seu nome, idade e WhatsApp completo.', 'error');
+        return;
+      }
+
+      // Verificar se todas as perguntas de Saúde foram respondidas
+      const healthData = {};
+      for (const q of HEALTH_QUESTIONS) {
+        const ans = document.getElementById(`answer-val-${q.id}`).value;
+        if (!ans) {
+          showToast(`Por favor, responda a pergunta: "${q.label}"`, 'error');
+          document.querySelector(`[data-question-wrapper="${q.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        healthData[q.id] = {
+          answer: ans,
+          detail: ans === 'Sim' ? document.getElementById(`detail-input-${q.id}`).value.trim() : ''
+        };
+      }
+
+      // Verificar perguntas de Histórico
+      const historyData = {};
+      for (const q of HISTORY_QUESTIONS) {
+        const ans = document.getElementById(`answer-val-${q.id}`).value;
+        if (!ans) {
+          showToast(`Por favor, responda a pergunta: "${q.label}"`, 'error');
+          document.querySelector(`[data-question-wrapper="${q.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        historyData[q.id] = {
+          answer: ans,
+          detail: ans === 'Sim' ? document.getElementById(`detail-input-${q.id}`).value.trim() : ''
+        };
+      }
+      historyData.notes = document.getElementById('history-notes').value.trim();
+
+      // Verificar Autorização e Assinatura
+      const truthConfirmed = document.getElementById('auth-truth').checked;
+      const consentConfirmed = document.getElementById('auth-consent').checked;
+
+      if (!truthConfirmed || !consentConfirmed) {
+        showToast('É necessário marcar as duas caixas de autorização para prosseguir.', 'error');
+        return;
+      }
+
+      if (!hasSigned) {
+        showToast('Por favor, faça sua assinatura digital no campo indicado.', 'error');
+        return;
+      }
+
+      const btnSubmit = document.getElementById('btn-submit-form');
+      btnSubmit.disabled = true;
+      btnSubmit.innerHTML = '<span>Enviando ficha...</span>';
+
+      const now = new Date();
+      const recordId = 'ficha-' + Date.now();
+      const signatureDataUrl = canvas.toDataURL('image/png');
+
+      const newRecord = {
+        id: recordId,
+        createdAt: now.toISOString(),
+        name,
+        age,
+        phone,
+        health: healthData,
+        history: historyData,
+        authorization: {
+          truthConfirmed,
+          consentConfirmed,
+          signatureDataUrl
+        },
+        proNotes: ''
+      };
+
+      try {
+        if (db && currentUser) {
+          const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'anamnesis_records', recordId);
+          await setDoc(docRef, newRecord);
+        } else {
+          records.unshift(newRecord);
+          renderRecordsList();
+        }
+
+        // Exibir tela de confirmação
+        const protocol = '#' + recordId.slice(-5).toUpperCase();
+        const formattedDate = now.toLocaleDateString('pt-BR') + ' às ' + now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+        document.getElementById('success-client-name').textContent = name.split(' ')[0];
+        document.getElementById('success-protocol').textContent = protocol;
+        document.getElementById('success-datetime').textContent = formattedDate;
+
+        lastSubmittedReceipt = `Comprovante de Anamnese — Extensão de Cílios\nCliente: ${name}\nProtocolo: ${protocol}\nData: ${formattedDate}\nStatus: Assinado e enviado com sucesso.`;
+
+        document.getElementById('anamnesis-form').classList.add('hidden');
+        document.getElementById('client-success-screen').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast('Ficha enviada com sucesso!', 'success');
+      } catch (err) {
+        console.error('Erro ao salvar ficha:', err);
+        showToast('Ocorreu um erro ao enviar. Tente novamente.', 'error');
+      } finally {
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = '<i data-lucide="check-circle-2" class="w-5 h-5"></i><span>Enviar Ficha de Anamnese</span>';
+        lucide.createIcons();
+      }
+    });
+
+    window.copyReceipt = function() {
+      copyTextToClipboard(lastSubmittedReceipt, 'Comprovante copiado para a área de transferência!');
+    };
+
+    window.resetClientForm = function() {
+      document.getElementById('anamnesis-form').reset();
+      HEALTH_QUESTIONS.concat(HISTORY_QUESTIONS).forEach(q => {
+        document.getElementById(`answer-val-${q.id}`).value = '';
+        document.getElementById(`detail-box-${q.id}`).classList.add('hidden');
+        const btnNao = document.getElementById(`btn-${q.id}-nao`);
+        const btnSim = document.getElementById(`btn-${q.id}-sim`);
+        [btnNao, btnSim].forEach(btn => {
+          btn.className = `answer-btn-${q.id} px-4 py-2 rounded-xl text-xs font-semibold border border-roseSoft bg-white text-espressoLight hover:border-goldAccent transition`;
+        });
+      });
+      document.getElementById('clear-signature').click();
+      document.getElementById('client-success-screen').classList.add('hidden');
+      document.getElementById('anamnesis-form').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // =========================================================================
+    // 7. PAINEL DA PROFISSIONAL: LISTAGEM, FILTROS E DETALHES
+    // =========================================================================
+    function hasHealthAlert(record) {
+      if (!record.health) return false;
+      return Object.values(record.health).some(item => item && item.answer === 'Sim');
+    }
+
+    function getAlertCount(record) {
+      if (!record.health) return 0;
+      return Object.values(record.health).filter(item => item && item.answer === 'Sim').length;
+    }
+
+    window.setFilter = function(filter) {
+      currentFilter = filter;
+      const btnAll = document.getElementById('filter-all');
+      const btnAlerts = document.getElementById('filter-alerts');
+
+      if (filter === 'all') {
+        btnAll.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs font-semibold bg-espresso text-white transition';
+        btnAlerts.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs font-semibold bg-champagne text-espresso hover:bg-roseSoft transition flex items-center justify-center gap-1.5';
+      } else {
+        btnAlerts.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs font-semibold bg-amber-600 text-white transition flex items-center justify-center gap-1.5';
+        btnAll.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs font-semibold bg-champagne text-espresso hover:bg-roseSoft transition';
+      }
+      renderRecordsList();
+    };
+
+    window.renderRecordsList = function() {
+      const search = (document.getElementById('pro-search')?.value || '').toLowerCase().trim();
+      const grid = document.getElementById('records-grid');
+      const emptyState = document.getElementById('records-empty');
+
+      // Atualizar Estatísticas
+      const todayStr = new Date().toLocaleDateString('pt-BR');
+      const todayCount = records.filter(r => new Date(r.createdAt).toLocaleDateString('pt-BR') === todayStr).length;
+      const alertTotalCount = records.filter(r => hasHealthAlert(r)).length;
+
+      document.getElementById('stat-total').textContent = records.length;
+      document.getElementById('stat-today').textContent = todayCount;
+      document.getElementById('stat-alerts').textContent = alertTotalCount;
+
+      // Filtrar
+      const filtered = records.filter(r => {
+        const matchesSearch = r.name.toLowerCase().includes(search) || r.phone.includes(search);
+        const matchesFilter = currentFilter === 'all' || (currentFilter === 'alerts' && hasHealthAlert(r));
+        return matchesSearch && matchesFilter;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map(r => {
+        const alertCount = getAlertCount(r);
+        const dateObj = new Date(r.createdAt);
+        const dateFormatted = dateObj.toLocaleDateString('pt-BR') + ' • ' + dateObj.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        const cleanPhone = r.phone.replace(/\D/g, '');
+        const waLink = `https://wa.me/55${cleanPhone}?text=${encodeURIComponent(`Olá ${r.name.split(' ')[0]}, tudo bem? Recebi sua ficha de anamnese para extensão de cílios!`)}`;
+
+        return `
+          <div class="bg-white rounded-2xl p-5 border ${alertCount > 0 ? 'border-amber-300/80' : 'border-roseSoft/70'} shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="font-serif text-lg font-semibold text-espresso leading-tight">${escapeHTML(r.name)}</h3>
+                  <p class="text-xs text-espressoLight mt-0.5">${escapeHTML(r.age)} anos • ${dateFormatted}</p>
+                </div>
+
+                ${alertCount > 0
+                  ? `<span class="shrink-0 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold flex items-center gap-1">
+                      <i data-lucide="alert-triangle" class="w-3 h-3 text-amber-600"></i> ${alertCount} ${alertCount === 1 ? 'Alerta' : 'Alertas'}
+                    </span>`
+                  : `<span class="shrink-0 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-medium flex items-center gap-1">
+                      <i data-lucide="check" class="w-3 h-3"></i> Sem restrições
+                    </span>`
+                }
+              </div>
+
+              <!-- Resumo rápido de alertas se houver -->
+              ${alertCount > 0 ? `
+                <div class="mt-3 p-2.5 rounded-xl bg-amber-50/70 border border-amber-100 text-xs text-amber-900 space-y-1">
+                  ${HEALTH_QUESTIONS.filter(q => r.health?.[q.id]?.answer === 'Sim').map(q => `
+                    <div class="flex items-start gap-1.5">
+                      <span class="font-bold">•</span>
+                      <span><strong>${q.label.replace('?', '')}:</strong> ${escapeHTML(r.health[q.id].detail || 'Sim')}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="pt-3 border-t border-champagne flex items-center justify-between gap-2">
+              <a href="${waLink}" target="_blank" rel="noopener noreferrer"
+                class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold transition flex items-center gap-1.5">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                <span>${escapeHTML(r.phone)}</span>
+              </a>
+
+              <button onclick="openRecordDetail('${r.id}')"
+                class="px-4 py-2 rounded-xl bg-champagne hover:bg-goldAccent hover:text-white text-espresso text-xs font-semibold transition flex items-center gap-1.5">
+                <span>Abrir Ficha</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    };
+
+    window.openRecordDetail = function(id) {
+      const record = records.find(r => r.id === id);
+      if (!record) return;
+      selectedRecordId = id;
+
+      document.getElementById('detail-client-name').textContent = record.name;
+      const dateObj = new Date(record.createdAt);
+      const dateFormatted = dateObj.toLocaleDateString('pt-BR') + ' às ' + dateObj.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+      const body = document.getElementById('detail-modal-body');
+      body.innerHTML = `
+        <!-- Dados Pessoais -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-2xl bg-cream border border-roseSoft/70">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider text-espressoLight block">Idade</span>
+            <strong class="text-espresso">${escapeHTML(record.age)} anos</strong>
+          </div>
+          <div>
+            <span class="text-[11px] uppercase tracking-wider text-espressoLight block">WhatsApp</span>
+            <strong class="text-espresso">${escapeHTML(record.phone)}</strong>
+          </div>
+          <div>
+            <span class="text-[11px] uppercase tracking-wider text-espressoLight block">Preenchido em</span>
+            <strong class="text-espresso">${dateFormatted}</strong>
+          </div>
+        </div>
+
+        <!-- Saúde e Cuidados -->
+        <div>
+          <h4 class="font-serif text-base font-semibold text-espresso mb-3 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-champagne text-goldAccent text-xs flex items-center justify-center font-sans font-bold">02</span>
+            Saúde e Cuidados Oculares
+          </h4>
+          <div class="divide-y divide-champagne border border-roseSoft/60 rounded-2xl overflow-hidden">
+            ${HEALTH_QUESTIONS.map(q => {
+              const item = record.health?.[q.id] || { answer: 'Não', detail: '' };
+              const isYes = item.answer === 'Sim';
+              return `
+                <div class="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${isYes ? 'bg-amber-50/50' : 'bg-white'}">
+                  <div class="pr-2">
+                    <p class="text-espresso font-medium text-xs sm:text-sm">${q.label}</p>
+                    ${isYes && item.detail ? `<p class="text-xs text-amber-900 mt-1 bg-amber-100/60 px-2.5 py-1 rounded-lg inline-block">Obs: ${escapeHTML(item.detail)}</p>` : ''}
+                  </div>
+                  <span class="self-start sm:self-center shrink-0 px-3 py-1 rounded-full text-xs font-bold ${isYes ? 'bg-amber-600 text-white' : 'bg-champagne text-espressoLight'}">
+                    ${item.answer}
+                  </span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Histórico -->
+        <div>
+          <h4 class="font-serif text-base font-semibold text-espresso mb-3 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-champagne text-goldAccent text-xs flex items-center justify-center font-sans font-bold">03</span>
+            Histórico e Observações da Cliente
+          </h4>
+          <div class="space-y-2.5 border border-roseSoft/60 rounded-2xl p-4 bg-white">
+            ${HISTORY_QUESTIONS.map(q => {
+              const item = record.history?.[q.id] || { answer: 'Não', detail: '' };
+              return `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-2.5 border-b border-champagne last:border-0 last:pb-0">
+                  <div>
+                    <span class="text-espresso font-medium text-xs sm:text-sm">${q.label}</span>
+                    ${item.detail ? `<p class="text-xs text-espressoLight mt-0.5">Detalhes: ${escapeHTML(item.detail)}</p>` : ''}
+                  </div>
+                  <span class="self-start px-2.5 py-0.5 rounded-full text-xs font-semibold bg-champagne text-espresso">${item.answer}</span>
+                </div>
+              `;
+            }).join('')}
+
+            <div class="pt-1">
+              <span class="text-xs font-semibold text-espresso block mb-1">Informações adicionais relatadas:</span>
+              <p class="text-xs sm:text-sm text-espressoLight bg-cream p-3 rounded-xl">
+                ${record.history?.notes ? escapeHTML(record.history.notes) : 'Nenhuma observação adicional informada.'}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Anotações Técnicas da Profissional -->
+        <div class="bg-champagne/40 p-4 rounded-2xl border border-goldAccent/30">
+          <label for="pro-technical-notes" class="block font-serif text-base font-semibold text-espresso mb-1">
+            Anotações Técnicas da Lash Designer
+          </label>
+          <p class="text-xs text-espressoLight mb-2">Registre o mapping, curvatura, espessura, tamanhos e adesivo utilizado neste atendimento.</p>
+          <textarea id="pro-technical-notes" rows="3" placeholder="Ex: Mapping Boneca (8-9-10-11-10-9) | Curvatura D | 0.07 | Cola HS-10 | Umidade 55%..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-roseSoft focus:border-goldAccent outline-none text-xs sm:text-sm text-espresso">${escapeHTML(record.proNotes || '')}</textarea>
+        </div>
+
+        <!-- Assinatura Digital -->
+        <div class="border border-roseSoft/70 rounded-2xl p-4 bg-cream/50">
+          <div class="flex items-center justify-between text-xs text-espressoLight mb-2">
+            <span>Termos de veracidade e autorização aceitos</span>
+            <span class="text-emerald-700 font-semibold">✓ Concordou com ambos</span>
+          </div>
+          ${record.authorization?.signatureDataUrl
+            ? `<div class="bg-white rounded-xl border border-roseSoft p-2 flex flex-col items-center">
+                <img src="${record.authorization.signatureDataUrl}" alt="Assinatura da Cliente" class="max-h-28 object-contain">
+                <span class="text-[10px] text-espressoLight mt-1 border-t border-champagne pt-1 px-6">Assinatura Digital — ${escapeHTML(record.name)}</span>
+              </div>`
+            : `<div class="bg-white rounded-xl border border-roseSoft p-4 text-center text-xs italic text-espressoLight">
+                Assinado eletronicamente por ${escapeHTML(record.name)} (Ficha de demonstração)
+              </div>`
+          }
+        </div>
+      `;
+
+      document.getElementById('detail-modal').classList.remove('hidden');
+      lucide.createIcons();
+    };
+
+    window.closeDetailModal = function() {
+      document.getElementById('detail-modal').classList.add('hidden');
+      selectedRecordId = null;
+    };
+
+    window.saveProNotes = async function() {
+      if (!selectedRecordId) return;
+      const notes = document.getElementById('pro-technical-notes').value.trim();
+
+      try {
+        if (db && currentUser) {
+          const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'anamnesis_records', selectedRecordId);
+          await updateDoc(docRef, { proNotes: notes });
+        } else {
+          const idx = records.findIndex(r => r.id === selectedRecordId);
+          if (idx !== -1) records[idx].proNotes = notes;
+          renderRecordsList();
+        }
+        showToast('Anotações técnicas salvas com sucesso!', 'success');
+      } catch (err) {
+        console.error('Erro ao salvar anotações:', err);
+        showToast('Erro ao salvar anotações.', 'error');
+      }
+    };
+
+    window.confirmDeleteCurrentRecord = function() {
+      document.getElementById('delete-confirm-modal').classList.remove('hidden');
+    };
+
+    window.closeDeleteModal = function() {
+      document.getElementById('delete-confirm-modal').classList.add('hidden');
+    };
+
+    window.executeDeleteRecord = async function() {
+      if (!selectedRecordId) return;
+      try {
+        if (db && currentUser) {
+          const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'anamnesis_records', selectedRecordId);
+          await deleteDoc(docRef);
+        } else {
+          records = records.filter(r => r.id !== selectedRecordId);
+          renderRecordsList();
+        }
+        closeDeleteModal();
+        closeDetailModal();
+        showToast('Ficha excluída permanentemente.', 'success');
+      } catch (err) {
+        console.error('Erro ao excluir:', err);
+        showToast('Erro ao excluir ficha.', 'error');
+      }
+    };
+
+    // =========================================================================
+    // 8. NAVEGAÇÃO ENTRE VISÕES, PIN E BACKUP
+    // =========================================================================
+    window.switchView = function(view) {
+      const viewClient = document.getElementById('view-client');
+      const viewPro = document.getElementById('view-pro');
+      const btnClient = document.getElementById('btn-view-client');
+      const btnPro = document.getElementById('btn-view-pro');
+
+      if (view === 'pro') {
+        viewClient.classList.add('hidden');
+        viewPro.classList.remove('hidden');
+        btnClient.classList.remove('hidden');
+        btnPro.classList.add('hidden');
+        renderRecordsList();
+      } else {
+        viewPro.classList.add('hidden');
+        viewClient.classList.remove('hidden');
+        btnClient.classList.add('hidden');
+        // Só mostra botão da profissional no topo se não estiver em ?modo=cliente
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('modo') !== 'cliente') {
+          btnPro.classList.remove('hidden');
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.openPinModal = function() {
+      if (isProAuthenticated) {
+        switchView('pro');
+        return;
+      }
+      document.getElementById('pin-input').value = '';
+      document.getElementById('pin-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('pin-input').focus(), 100);
+    };
+
+    window.closePinModal = function() {
+      document.getElementById('pin-modal').classList.add('hidden');
+    };
+
+    window.verifyPin = function(e) {
+      e.preventDefault();
+      const entered = document.getElementById('pin-input').value.trim();
+      if (entered === proPin) {
+        isProAuthenticated = true;
+        closePinModal();
+        switchView('pro');
+        showToast('Bem-vinda ao Painel da Profissional!', 'success');
+      } else {
+        showToast('PIN incorreto. Tente novamente (padrão: 1234).', 'error');
+        document.getElementById('pin-input').value = '';
+      }
+    };
+
+    window.openSettingsModal = function() {
+      document.getElementById('new-pin-input').value = '';
+      document.getElementById('settings-modal').classList.remove('hidden');
+    };
+
+    window.closeSettingsModal = function() {
+      document.getElementById('settings-modal').classList.add('hidden');
+    };
+
+    window.saveNewPin = async function(e) {
+      e.preventDefault();
+      const newPin = document.getElementById('new-pin-input').value.trim();
+      if (newPin.length < 4) return;
+      proPin = newPin;
+
+      try {
+        if (db && currentUser) {
+          const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'studio_settings', 'config');
+          await setDoc(settingsRef, { pin: newPin }, { merge: true });
+        }
+        closeSettingsModal();
+        showToast('Senha atualizada com sucesso!', 'success');
+      } catch (err) {
+        console.error('Erro ao salvar PIN:', err);
+        showToast('Senha salva localmente.', 'success');
+        closeSettingsModal();
+      }
+    };
+
+    window.copyClientLink = function() {
+      const url = new URL(window.location.href);
+      url.searchParams.set('modo', 'cliente');
+      copyTextToClipboard(url.toString(), 'Link exclusivo da cliente copiado! Envie pelo WhatsApp.');
+    };
+
+    window.exportBackupJSON = function() {
+      const dataStr = JSON.stringify(records, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup-anamnese-cilios-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup exportado com sucesso!', 'success');
+    };
+
+    window.importBackupJSON = function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!Array.isArray(imported)) throw new Error('Formato inválido');
+
+          for (const item of imported) {
+            if (item.id && item.name) {
+              if (db && currentUser) {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'anamnesis_records', item.id);
+                await setDoc(docRef, item);
+              } else {
+                const exists = records.some(r => r.id === item.id);
+                if (!exists) records.push(item);
+              }
+            }
+          }
+          renderRecordsList();
+          showToast(`${imported.length} fichas importadas com sucesso!`, 'success');
+        } catch (err) {
+          showToast('Arquivo de backup inválido.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    };
+
+    // =========================================================================
+    // 9. UTILITÁRIOS (TOAST, CLIPBOARD, ESCAPE)
+    // =========================================================================
+    function copyTextToClipboard(text, successMessage) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMessage, 'success');
+      } catch (err) {
+        showToast('Não foi possível copiar automaticamente.', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'error'
+        ? 'bg-red-900 text-white border-red-700'
+        : 'bg-espresso text-white border-goldAccent/50';
+
+      toast.className = `${bgClass} border px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2.5 pointer-events-auto transition-all duration-300 transform translate-y-0`;
+      toast.innerHTML = `
+        <i data-lucide="${type === 'error' ? 'alert-circle' : 'sparkles'}" class="w-4 h-4 shrink-0 text-goldAccent"></i>
+        <span>${escapeHTML(message)}</span>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 10. INICIALIZAÇÃO GERAL AO CARREGAR A PÁGINA
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      // Data atual no formulário
+      document.getElementById('current-date-display').textContent = new Date().toLocaleDateString('pt-BR', {
+        day: '2-digit', month: 'long', year: 'numeric'
+      });
+
+      // Verificar modo cliente via URL (?modo=cliente)
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('modo') === 'cliente') {
+        document.getElementById('btn-view-pro').classList.add('hidden');
+      }
+
+      renderFormQuestions();
+      initSignaturePad();
+      initFirebase();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
